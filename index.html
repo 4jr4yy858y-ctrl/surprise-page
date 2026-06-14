@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;500&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>姐姐的小动物图鉴</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100vh;min-height:-webkit-fill-available;background:#f5f0f8;font-family:'Noto Serif SC',serif;overflow-x:hidden;-webkit-text-size-adjust:100%}
+
+.petal{position:fixed;border-radius:50% 0 50% 0;opacity:0;pointer-events:none;z-index:0;animation:floatPetal linear infinite}
+@keyframes floatPetal{0%{transform:translateY(-40px) rotate(0deg);opacity:0}10%{opacity:.16}90%{opacity:.1}100%{transform:translateY(110vh) rotate(400deg);opacity:0}}
+
+/* ── LAYOUT ── */
+.page{min-height:100vh;min-height:-webkit-fill-available;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:env(safe-area-inset-top,1.2rem) 1.2rem calc(env(safe-area-inset-bottom,0px) + 2rem);position:relative;z-index:1}
+.inner{width:100%;max-width:420px}
+.screen{display:none}.screen.active{display:block}
+
+/* ── BOX COVER ── */
+.box-scene{perspective:900px;width:200px;height:168px;margin:0 auto .8rem;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.box-wrap{width:100%;height:100%;position:relative;transform-style:preserve-3d}
+.box-lid{position:absolute;bottom:102px;left:50%;transform-origin:bottom center;transform:translateX(-50%) rotateX(0deg);width:158px;height:46px;background:#d4b8e8;border-radius:12px 12px 2px 2px;border:1.5px solid #c0a0d8;z-index:3;transition:transform .7s cubic-bezier(.34,1.4,.64,1)}
+.box-lid.open{transform:translateX(-50%) rotateX(-135deg)}
+.box-ribbon-v{position:absolute;left:50%;transform:translateX(-50%);width:10px;height:100%;background:#e8a0b4;border-radius:4px}
+.box-ribbon-h{position:absolute;top:50%;transform:translateY(-50%);width:100%;height:10px;background:#e8a0b4;border-radius:4px}
+.box-bow{position:absolute;top:-14px;left:50%;transform:translateX(-50%);width:48px;height:28px;z-index:4}
+.bow-left,.bow-right{position:absolute;width:20px;height:17px;background:#f4b8cb;border-radius:50% 0 50% 0;top:0}
+.bow-left{left:2px;transform:rotate(-30deg)}
+.bow-right{right:2px;transform:rotate(30deg) scaleX(-1)}
+.bow-knot{position:absolute;width:10px;height:10px;background:#e8a0b4;border-radius:50%;top:7px;left:50%;transform:translateX(-50%)}
+.box-bear-peek{position:absolute;bottom:98px;left:50%;transform:translateX(-50%) translateY(60px);opacity:0;transition:transform .6s .3s cubic-bezier(.34,1.3,.64,1),opacity .4s .3s;z-index:2;pointer-events:none}
+.box-bear-peek.show{transform:translateX(-50%) translateY(0);opacity:1}
+.box-body{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:150px;height:108px;background:#e8d5f5;border-radius:10px 10px 12px 12px;border:1.5px solid #c9a8d8;z-index:1;overflow:hidden}
+.box-body-stripe{position:absolute;left:0;right:0;height:15px;bottom:16px;background:#f0e3fb;opacity:.7}
+.box-body-stripe2{bottom:36px}
+.box-hint{font-size:12px;color:#b49abe;text-align:center;margin-top:.3rem;letter-spacing:.5px}
+
+.cover-title{font-family:'Ma Shan Zheng',cursive;font-size:24px;color:#7a5c8a;text-align:center;margin-bottom:.4rem;letter-spacing:2px}
+.cover-sub{font-size:13px;color:#9d84a8;text-align:center;margin-bottom:1.2rem;line-height:2.1}
+.open-btn{display:block;margin:0 auto;padding:12px 32px;border-radius:30px;border:1.5px solid #c9a8d8;background:none;color:#7a5c8a;font-size:15px;cursor:pointer;font-family:'Noto Serif SC',serif;transition:background .2s,opacity .3s;letter-spacing:1px;opacity:0;-webkit-tap-highlight-color:transparent;min-height:44px}
+.open-btn.visible{opacity:1}
+.open-btn:active{background:#ede0f5}
+
+.music-row{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:.8rem}
+.music-btn{background:none;border:none;color:#b49abe;font-size:13px;cursor:pointer;font-family:'Noto Serif SC',serif;transition:color .2s;letter-spacing:.5px;padding:8px 12px;min-height:44px;-webkit-tap-highlight-color:transparent}
+.music-btn:active{color:#7a5c8a}
+.music-bars{display:none;align-items:flex-end;gap:2px;height:12px}
+.music-bar{width:3px;background:#c9a8d8;border-radius:2px;animation:barPulse 1s ease-in-out infinite}
+.music-bar:nth-child(1){height:6px}
+.music-bar:nth-child(2){animation-delay:.15s;height:9px}
+.music-bar:nth-child(3){animation-delay:.3s;height:11px}
+@keyframes barPulse{0%,100%{transform:scaleY(.5)}50%{transform:scaleY(1.4)}}
+
+/* ── CARDS ── */
+.memo-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.nav-btn{background:none;border:none;font-size:28px;cursor:pointer;color:#b49abe;padding:6px 14px;border-radius:10px;transition:background .15s;min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
+.nav-btn:active{background:#ede0f5}
+.nav-btn:disabled{opacity:.2;cursor:default}
+.nav-label{font-size:11px;color:#b49abe;letter-spacing:1px}
+
+.card{background:#fff;border-radius:20px;border:1px solid #e8d8f2;padding:1.2rem 1.2rem 1.2rem;min-height:auto;position:relative;animation:cardIn .38s cubic-bezier(.34,1.2,.64,1)}
+@keyframes cardIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+.card-num{font-size:10px;color:#c9a8d8;letter-spacing:2px;text-align:center;margin-bottom:.2rem}
+.card-animal-name{font-family:'Ma Shan Zheng',cursive;font-size:20px;color:#7a5c8a;text-align:center;margin-bottom:.1rem;letter-spacing:1px}
+.card-facet{font-size:11px;color:#b49abe;text-align:center;margin-bottom:.6rem}
+
+.animal-stage{display:flex;flex-direction:column;align-items:center;gap:5px;margin-bottom:.6rem;cursor:pointer;user-select:none;min-height:110px;justify-content:center;-webkit-tap-highlight-color:transparent}
+.animal-svg{transition:transform .15s}
+.animal-hint{font-size:11px;color:#c9a8d8}
+.animal-reply{font-size:13px;color:#7a5c8a;text-align:center;min-height:20px;animation:fadeUp .3s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+
+.card-text{font-size:14px;color:#5a3d6e;line-height:2.1;text-align:center;padding:.7rem 0 .1rem;border-top:1px dashed #ecdef5;margin-top:.3rem}
+.placeholder-text{color:#c9a8d8;font-style:italic;font-size:12px}
+
+/* dots */
+.dot-row{display:flex;justify-content:center;gap:7px;margin-top:.8rem}
+.dot{width:6px;height:6px;border-radius:50%;background:#ddc9ec;transition:background .2s}
+.dot.on{background:#9c6fba}
+
+/* ── FINAL (玩偶) ── */
+.final-box{text-align:center;padding:.3rem 0}
+.final-title{font-family:'Ma Shan Zheng',cursive;font-size:20px;color:#7a5c8a;line-height:2;margin-bottom:.4rem}
+.final-line{font-size:14px;color:#8a6d9a;line-height:2.3;margin-bottom:.8rem}
+.sew-progress{display:flex;justify-content:center;gap:6px;margin:.4rem 0}
+.sew-pip{width:10px;height:10px;border-radius:50%;background:#e8d5f2;transition:background .3s,transform .3s}
+.sew-pip.done{background:#c9a8d8;transform:scale(1.2)}
+.restart-btn{margin-top:.8rem;padding:12px 28px;border-radius:30px;border:1px solid #d8b8e8;background:none;color:#9370ab;font-size:13px;cursor:pointer;font-family:'Noto Serif SC',serif;transition:background .2s;min-height:44px;-webkit-tap-highlight-color:transparent}
+.restart-btn:active{background:#f3e8fc}
+.final-mood-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:.6rem 0}
+.mood-opt{padding:12px 10px;border-radius:14px;border:1px solid #e0c8f0;background:none;color:#7a5c8a;font-size:13px;cursor:pointer;font-family:'Noto Serif SC',serif;transition:background .15s,transform .12s;min-height:44px;-webkit-tap-highlight-color:transparent}
+.mood-opt:active{background:#f5eaff;transform:scale(.96)}
+.mood-opt.picked{background:#ede0f5;border-color:#c9a8d8}
+.mood-reply{font-size:13px;color:#7a5c8a;text-align:center;min-height:20px;animation:fadeUp .3s ease}
+
+/* sparkle */
+.spark{position:fixed;pointer-events:none;z-index:9999;font-size:14px;animation:sparkAnim 1s ease forwards}
+@keyframes sparkAnim{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-50px) scale(.3)}}
+
+/* bubbles (fish) */
+.bubble{position:fixed;border-radius:50%;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.9),rgba(168,207,201,.5));border:1px solid rgba(168,207,201,.6);pointer-events:none;z-index:9998;animation:bubbleRise ease-in forwards}
+@keyframes bubbleRise{0%{opacity:0;transform:translateY(0) scale(.4)}15%{opacity:.85}80%{opacity:.7}100%{opacity:0;transform:translateY(-160px) scale(1.1)}}
+</style>
+</head>
+<body>
+
+<div class="petal" style="left:6%;width:14px;height:14px;background:#c9a8d8;animation-duration:9s;animation-delay:0s;top:-20px"></div>
+<div class="petal" style="left:20%;width:10px;height:10px;background:#a8cfc9;animation-duration:12s;animation-delay:1.8s;top:-20px"></div>
+<div class="petal" style="left:54%;width:13px;height:13px;background:#d4b8e4;animation-duration:8s;animation-delay:3.2s;top:-20px"></div>
+<div class="petal" style="left:76%;width:11px;height:11px;background:#a8cfc9;animation-duration:11s;animation-delay:.6s;top:-20px"></div>
+<div class="petal" style="left:38%;width:9px;height:9px;background:#c9a8d8;animation-duration:14s;animation-delay:2.4s;top:-20px"></div>
+<div class="petal" style="left:88%;width:12px;height:12px;background:#d4b8e4;animation-duration:10s;animation-delay:5s;top:-20px"></div>
+
+<div class="page">
+<div class="inner">
+
+<!-- ═══ COVER ═══ -->
+<div class="screen active" id="s-cover">
+  <div class="box-scene" id="boxScene" onclick="openBox()">
+    <div class="box-wrap">
+      <div class="box-lid" id="boxLid">
+        <div class="box-ribbon-v"></div><div class="box-ribbon-h"></div>
+        <div class="box-bow"><div class="bow-left"></div><div class="bow-right"></div><div class="bow-knot"></div></div>
+      </div>
+      <div class="box-bear-peek" id="bearPeek">
+        <svg width="72" height="60" viewBox="0 0 72 60" fill="none">
+          <circle cx="18" cy="18" r="11" fill="#f5c6d0" stroke="#d49ab0" stroke-width="1.2"/>
+          <circle cx="54" cy="18" r="11" fill="#f5c6d0" stroke="#d49ab0" stroke-width="1.2"/>
+          <rect x="10" y="22" width="52" height="38" rx="20" fill="#f5c6d0" stroke="#d49ab0" stroke-width="1.2"/>
+          <ellipse cx="36" cy="42" rx="14" ry="10" fill="#f9dde4"/>
+          <circle cx="26" cy="34" r="3.5" fill="#d49ab0"/><circle cx="46" cy="34" r="3.5" fill="#d49ab0"/>
+          <circle cx="27" cy="33" r="1.4" fill="#fff"/><circle cx="47" cy="33" r="1.4" fill="#fff"/>
+          <ellipse cx="36" cy="42" rx="5" ry="3" fill="#e8a0b4"/>
+          <path d="M32 47 Q36 51 40 47" stroke="#d49ab0" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="box-body"><div class="box-body-stripe"></div><div class="box-body-stripe box-body-stripe2"></div></div>
+    </div>
+  </div>
+  <div class="box-hint" id="boxHint">戳一下打开 ✦</div>
+  <div style="height:1rem"></div>
+  <div class="cover-title">姐姐的小动物图鉴</div>
+  <div class="cover-sub">姐姐说过，一个人不同时候<br>会变成不同的样子<br>窝把泥都收集起来了</div>
+  <button class="open-btn" id="openBtn" onclick="goMemo()">好，窝翻翻看</button>
+  <div class="music-row">
+    <button class="music-btn" id="musicBtn" onclick="toggleMusic()">♪ 开个小音乐</button>
+    <div class="music-bars" id="musicBars"><div class="music-bar"></div><div class="music-bar"></div><div class="music-bar"></div></div>
+  </div>
+</div>
+
+<!-- ═══ CARDS ═══ -->
+<div class="screen" id="s-memo">
+  <div class="memo-nav">
+    <button class="nav-btn" id="btnPrev" onclick="changeMemo(-1)" disabled>‹</button>
+    <span class="nav-label" id="memoCounter">1 / 6</span>
+    <button class="nav-btn" id="btnNext" onclick="changeMemo(1)">›</button>
+  </div>
+  <div class="card" id="memoCard"></div>
+  <div class="dot-row" id="memoDots"></div>
+</div>
+
+<!-- ═══ FINAL (原创玩偶) ═══ -->
+<div class="screen" id="s-final">
+  <div class="final-box">
+    <canvas id="finalCanvas" width="240" height="170" style="display:block;margin:0 auto .6rem;border-radius:14px;border:1px solid #e8d8f2;background:#fdf9ff;cursor:pointer;max-width:100%;touch-action:manipulation" onclick="sewFinalStitch()"></canvas>
+    <div class="sew-progress"><div class="sew-pip" id="fsp0"></div><div class="sew-pip" id="fsp1"></div><div class="sew-pip" id="fsp2"></div><div class="sew-pip" id="fsp3"></div><div class="sew-pip" id="fsp4"></div></div>
+    <div style="font-size:11px;color:#c9a8d8;margin-bottom:.6rem" id="finalSewHint">小新昨晚开了道口子（泥就当他是小新叭） — 点一下帮他缝好 🧵</div>
+    <div class="final-title" id="finalTitle" style="opacity:.35">缝好啦</div>
+    <!-- ★★★ 结尾的话：在这里改 ★★★ -->
+    <div class="final-line" id="finalLine">
+      <span class="placeholder-text">认真缝玩偶的泥<br>认真对待每件小事的泥<br>也会被世界认真对待哒</span>
+    </div>
+    <div style="font-size:11px;color:#b49abe;margin-bottom:1rem">— 娇娇</div>
+    <div style="font-size:11px;color:#c9a8d8;margin-bottom:.5rem">姐姐看到这里，心情是</div>
+    <div class="final-mood-grid">
+      <button class="mood-opt" onclick="finalMood(this,'这样就好～')">哈哈哈</button>
+      <button class="mood-opt" onclick="finalMood(this,'够了，就要一丢丢')">有点感动</button>
+      <button class="mood-opt" onclick="finalMood(this,'（窝知道泥在敷衍）')">嗯嗯挺好哒</button>
+      <button class="mood-opt" onclick="finalMood(this,'那就发一会儿呆叭～')">不说话了</button>
+    </div>
+    <div class="mood-reply" id="finalMoodReply"></div>
+    <button class="restart-btn" onclick="restart()">再翻一遍</button>
+  </div>
+</div>
+
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+<script>
+/* ════════════════ BOX OPEN ════════════════ */
+var boxOpened=false;
+function openBox(){
+  if(boxOpened) return; boxOpened=true;
+  document.getElementById('boxHint').textContent='✦';
+  document.getElementById('boxLid').classList.add('open');
+  setTimeout(function(){document.getElementById('bearPeek').classList.add('show');spawnSparks(document.getElementById('boxScene'),8);},500);
+  setTimeout(function(){document.getElementById('openBtn').classList.add('visible');},900);
+}
+
+/* ════════════════ MUSIC (fixed stop) ════════════════ */
+var NOTES=[['C4',.4],['C4',.4],['G4',.4],['G4',.4],['A4',.4],['A4',.4],['G4',.8],
+ ['F4',.4],['F4',.4],['E4',.4],['E4',.4],['D4',.4],['D4',.4],['C4',.8],
+ ['G4',.4],['G4',.4],['F4',.4],['F4',.4],['E4',.4],['E4',.4],['D4',.8],
+ ['G4',.4],['G4',.4],['F4',.4],['F4',.4],['E4',.4],['E4',.4],['D4',.8],
+ ['C4',.4],['C4',.4],['G4',.4],['G4',.4],['A4',.4],['A4',.4],['G4',.8],
+ ['F4',.4],['F4',.4],['E4',.4],['E4',.4],['D4',.4],['D4',.4],['C4',.8]];
+var synth=null,musicOn=false,musicTimer=null,scheduled=[];
+function buildSynth(){
+  if(synth) return;
+  var rev=new Tone.Reverb({decay:2.8,wet:.32}).toDestination();
+  synth=new Tone.Synth({oscillator:{type:'triangle'},envelope:{attack:.03,decay:.35,sustain:.18,release:1.4},volume:-11}).connect(rev);
+}
+function playLoop(){
+  if(!musicOn) return;
+  var t=Tone.now()+.1;
+  NOTES.forEach(function(n){ if(musicOn){synth.triggerAttackRelease(n[0],n[1]*.88,t);} t+=n[1]+.04; });
+  musicTimer=setTimeout(playLoop,(t-Tone.now())*1000+300);
+}
+function toggleMusic(){
+  if(!musicOn){
+    Tone.start().then(function(){
+      buildSynth();musicOn=true;
+      document.getElementById('musicBtn').textContent='♪ 播放中';
+      document.getElementById('musicBars').style.display='flex';
+      playLoop();
+    });
+  } else {
+    musicOn=false;
+    if(musicTimer){clearTimeout(musicTimer);musicTimer=null;}
+    try{ if(synth){synth.triggerRelease();} Tone.Transport.cancel(); }catch(e){}
+    document.getElementById('musicBtn').textContent='♪ 开个小音乐';
+    document.getElementById('musicBars').style.display='none';
+  }
+}
+
+/* ════════════════ SPARKLES ════════════════ */
+var SPARK_CHARS=['✦','✧','·','˚','✿','⁕'];
+var SPARK_COLS=['#c9a8d8','#a8cfc9','#e8a0b4','#d4b8e4','#f5c6d0'];
+function spawnSparks(ref,n){
+  n=n||5;var rect=ref.getBoundingClientRect();
+  var cx=rect.left+rect.width/2,cy=rect.top+rect.height*.3;
+  for(var i=0;i<n;i++){(function(){
+    var s=document.createElement('div');s.className='spark';
+    s.textContent=SPARK_CHARS[Math.floor(Math.random()*SPARK_CHARS.length)];
+    s.style.left=(cx+(Math.random()-.5)*80)+'px';s.style.top=(cy+(Math.random()-.5)*30)+'px';
+    s.style.color=SPARK_COLS[Math.floor(Math.random()*SPARK_COLS.length)];
+    s.style.animationDelay=(Math.random()*.3)+'s';
+    document.body.appendChild(s);setTimeout(function(){s.remove();},1300);
+  })();}
+}
+
+/* ════════════════ BUBBLES (fish) ════════════════ */
+function spawnBubbles(ref){
+  var rect=ref.getBoundingClientRect();
+  var cx=rect.left+rect.width*.62, cy=rect.top+rect.height*.42;
+  var count=14;
+  for(var i=0;i<count;i++){(function(idx){
+    setTimeout(function(){
+      var b=document.createElement('div');b.className='bubble';
+      var sz=Math.random()*16+6;
+      b.style.width=sz+'px';b.style.height=sz+'px';
+      b.style.left=(cx+(Math.random()-.5)*40+idx*1.5)+'px';
+      b.style.top=(cy+(Math.random()-.5)*16)+'px';
+      b.style.animationDuration=(1.6+Math.random()*1.4)+'s';
+      document.body.appendChild(b);
+      setTimeout(function(){b.remove();},3200);
+    },idx*70);
+  })(i);}
+}
+
+/* ════════════════ ANIMAL ART (inline SVG strings) ════════════════ */
+function svgOwl(){return '<svg class="animal-svg" id="ASVG" width="100" height="100" viewBox="0 0 100 100" fill="none">'+
+ '<ellipse cx="50" cy="58" rx="32" ry="34" fill="#c2a3d6" stroke="#9d7bbd" stroke-width="1.5"/>'+
+ '<ellipse cx="50" cy="64" rx="20" ry="22" fill="#e6d5f2"/>'+
+ '<path d="M22 34 L34 22 L38 40 Z" fill="#c2a3d6" stroke="#9d7bbd" stroke-width="1.2"/>'+
+ '<path d="M78 34 L66 22 L62 40 Z" fill="#c2a3d6" stroke="#9d7bbd" stroke-width="1.2"/>'+
+ '<circle cx="38" cy="50" r="13" fill="#fff" stroke="#9d7bbd" stroke-width="1.2"/>'+
+ '<circle cx="62" cy="50" r="13" fill="#fff" stroke="#9d7bbd" stroke-width="1.2"/>'+
+ '<circle cx="38" cy="51" r="6" fill="#3a2a4a" class="owl-eye"/>'+
+ '<circle cx="62" cy="51" r="6" fill="#3a2a4a" class="owl-eye"/>'+
+ '<circle cx="40" cy="49" r="2" fill="#fff"/><circle cx="64" cy="49" r="2" fill="#fff"/>'+
+ '<path d="M46 60 L50 66 L54 60 Z" fill="#e8a04a"/>'+
+ '<ellipse cx="30" cy="70" rx="6" ry="4" fill="rgba(232,160,180,.4)"/>'+
+ '<ellipse cx="70" cy="70" rx="6" ry="4" fill="rgba(232,160,180,.4)"/>'+
+ '<path d="M40 90 L36 96 M46 92 L44 98 M54 92 L56 98 M60 90 L64 96" stroke="#e8a04a" stroke-width="2" stroke-linecap="round"/>'+
+ '</svg>';}
+
+function svgRabbit(){return '<svg class="animal-svg" id="ASVG" width="100" height="110" viewBox="0 0 100 110" fill="none">'+
+ '<ellipse cx="38" cy="34" rx="9" ry="26" fill="#fbeef2" stroke="#e3b8c8" stroke-width="1.3" class="ear-l" style="transform-origin:38px 60px"/>'+
+ '<ellipse cx="62" cy="34" rx="9" ry="26" fill="#fbeef2" stroke="#e3b8c8" stroke-width="1.3" class="ear-r" style="transform-origin:62px 60px"/>'+
+ '<ellipse cx="38" cy="36" rx="4" ry="18" fill="#f5cdda"/>'+
+ '<ellipse cx="62" cy="36" rx="4" ry="18" fill="#f5cdda"/>'+
+ '<ellipse cx="50" cy="74" rx="30" ry="28" fill="#fbeef2" stroke="#e3b8c8" stroke-width="1.5"/>'+
+ '<circle cx="40" cy="70" r="4" fill="#5a3d4a"/><circle cx="60" cy="70" r="4" fill="#5a3d4a"/>'+
+ '<circle cx="41" cy="69" r="1.3" fill="#fff"/><circle cx="61" cy="69" r="1.3" fill="#fff"/>'+
+ '<path d="M47 80 Q50 83 53 80" stroke="#e08aa0" stroke-width="1.5" fill="none" stroke-linecap="round"/>'+
+ '<path d="M50 76 L50 80" stroke="#e08aa0" stroke-width="1.3" stroke-linecap="round"/>'+
+ '<ellipse cx="36" cy="80" rx="6" ry="4" fill="rgba(232,160,180,.4)"/>'+
+ '<ellipse cx="64" cy="80" rx="6" ry="4" fill="rgba(232,160,180,.4)"/>'+
+ '</svg>';}
+
+function svgOtter(){return '<svg class="animal-svg" id="ASVG" width="110" height="100" viewBox="0 0 110 100" fill="none">'+
+ '<ellipse cx="55" cy="58" rx="30" ry="34" fill="#b89878" stroke="#967450" stroke-width="1.5"/>'+
+ '<ellipse cx="55" cy="64" rx="20" ry="24" fill="#e0cab0"/>'+
+ '<circle cx="35" cy="36" r="9" fill="#b89878" stroke="#967450" stroke-width="1.2"/>'+
+ '<circle cx="75" cy="36" r="9" fill="#b89878" stroke="#967450" stroke-width="1.2"/>'+
+ '<circle cx="35" cy="36" r="4" fill="#e0cab0"/><circle cx="75" cy="36" r="4" fill="#e0cab0"/>'+
+ '<circle cx="46" cy="50" r="4" fill="#3a2a1a"/><circle cx="64" cy="50" r="4" fill="#3a2a1a"/>'+
+ '<circle cx="47" cy="49" r="1.3" fill="#fff"/><circle cx="65" cy="49" r="1.3" fill="#fff"/>'+
+ '<ellipse cx="55" cy="60" rx="9" ry="7" fill="#e8d5c0"/>'+
+ '<ellipse cx="55" cy="57" rx="4" ry="3" fill="#6a4a3a"/>'+
+ '<path d="M50 63 Q55 67 60 63" stroke="#6a4a3a" stroke-width="1.4" fill="none" stroke-linecap="round"/>'+
+ '<ellipse cx="38" cy="60" rx="6" ry="4" fill="rgba(232,160,180,.35)"/>'+
+ '<ellipse cx="72" cy="60" rx="6" ry="4" fill="rgba(232,160,180,.35)"/>'+
+ '<g class="otter-rock"><ellipse cx="55" cy="86" rx="12" ry="7" fill="#a9b0b8" stroke="#878e96" stroke-width="1"/>'+
+ '<ellipse cx="55" cy="83" rx="7" ry="4" fill="#c0c6cd"/></g>'+
+ '</svg>';}
+
+function svgHedgehog(){return '<svg class="animal-svg" id="ASVG" width="110" height="92" viewBox="0 0 110 92" fill="none">'+
+ '<g id="hedgeOpen">'+
+ '<path d="M20 60 Q12 30 40 24 L48 40 L40 30 L52 42 L48 28 L60 44 L60 30 L70 46 Q92 40 88 64 Z" fill="#a98c7a" stroke="#86695a" stroke-width="1.3"/>'+
+ '<ellipse cx="62" cy="62" rx="30" ry="22" fill="#f0ddc8" stroke="#cbb49a" stroke-width="1.3"/>'+
+ '<circle cx="86" cy="60" r="3.5" fill="#3a2a1a"/>'+
+ '<ellipse cx="93" cy="64" rx="3" ry="2.4" fill="#5a3a2a"/>'+
+ '<circle cx="75" cy="56" r="3" fill="#3a2a1a"/>'+
+ '<circle cx="76" cy="55" r="1" fill="#fff"/>'+
+ '<ellipse cx="74" cy="66" rx="5" ry="3.5" fill="rgba(232,160,180,.4)"/>'+
+ '</g>'+
+ '<g id="hedgeBall" style="display:none">'+
+ '<circle cx="55" cy="56" r="30" fill="#a98c7a" stroke="#86695a" stroke-width="1.3"/>'+
+ '<path d="M30 40 L34 30 M42 34 L44 24 M54 32 L55 22 M66 34 L70 25 M76 40 L82 32 M82 50 L90 46 M30 56 L21 55 M82 62 L90 64" stroke="#86695a" stroke-width="2" stroke-linecap="round"/>'+
+ '<path d="M44 60 Q48 56 52 60" stroke="#5a3a2a" stroke-width="1.4" fill="none" stroke-linecap="round"/>'+
+ '<path d="M44 62 Q48 66 52 62" stroke="#5a3a2a" stroke-width="1.4" fill="none" stroke-linecap="round"/>'+
+ '</g>'+
+ '</svg>';}
+
+function svgSquirrel(){return '<svg class="animal-svg" id="ASVG" width="110" height="105" viewBox="0 0 110 105" fill="none">'+
+ '<path d="M82 80 Q108 70 96 38 Q90 20 76 30 Q92 36 88 56 Q84 72 70 74 Z" fill="#d49a6a" stroke="#b07840" stroke-width="1.3" class="sq-tail" style="transform-origin:82px 78px"/>'+
+ '<ellipse cx="50" cy="68" rx="22" ry="26" fill="#d8a574" stroke="#b07840" stroke-width="1.4"/>'+
+ '<ellipse cx="50" cy="74" rx="13" ry="16" fill="#f0d8b8"/>'+
+ '<circle cx="50" cy="36" r="20" fill="#d8a574" stroke="#b07840" stroke-width="1.4"/>'+
+ '<ellipse cx="36" cy="20" rx="7" ry="9" fill="#d8a574" stroke="#b07840" stroke-width="1.1"/>'+
+ '<ellipse cx="64" cy="20" rx="7" ry="9" fill="#d8a574" stroke="#b07840" stroke-width="1.1"/>'+
+ '<ellipse cx="36" cy="21" rx="3" ry="4" fill="#f0d8b8"/><ellipse cx="64" cy="21" rx="3" ry="4" fill="#f0d8b8"/>'+
+ '<circle cx="43" cy="36" r="4.5" fill="#3a2a1a"/><circle cx="57" cy="36" r="4.5" fill="#3a2a1a"/>'+
+ '<circle cx="44.5" cy="34.5" r="1.5" fill="#fff"/><circle cx="58.5" cy="34.5" r="1.5" fill="#fff"/>'+
+ '<ellipse cx="50" cy="43" rx="3" ry="2.2" fill="#5a3a2a"/>'+
+ '<path d="M46 47 Q50 50 54 47" stroke="#5a3a2a" stroke-width="1.3" fill="none" stroke-linecap="round"/>'+
+ '<ellipse cx="38" cy="44" rx="5" ry="3.5" fill="rgba(232,160,180,.4)"/>'+
+ '<ellipse cx="62" cy="44" rx="5" ry="3.5" fill="rgba(232,160,180,.4)"/>'+
+ '<g class="sq-nut" style="opacity:0"><ellipse cx="50" cy="74" rx="6" ry="7" fill="#9a6a3a" stroke="#7a4a20" stroke-width="1"/><path d="M44 70 Q50 66 56 70" stroke="#7a4a20" stroke-width="1.2" fill="none"/></g>'+
+ '</svg>';}
+
+function svgFish(){return '<svg class="animal-svg" id="ASVG" width="120" height="96" viewBox="0 0 120 96" fill="none">'+
+ '<path d="M88 48 L112 30 L108 48 L112 66 Z" fill="#f2b8c8" stroke="#e08aa0" stroke-width="1.3" class="fish-tail" style="transform-origin:88px 48px"/>'+
+ '<ellipse cx="52" cy="48" rx="42" ry="30" fill="#f5c6d4" stroke="#e08aa0" stroke-width="1.5"/>'+
+ '<ellipse cx="50" cy="54" rx="28" ry="18" fill="#fce0e8"/>'+
+ '<path d="M40 20 Q52 10 64 20" stroke="#e08aa0" stroke-width="1.3" fill="#f2b8c8"/>'+
+ '<path d="M30 74 Q40 84 52 76" stroke="#e08aa0" stroke-width="1.2" fill="#f2b8c8"/>'+
+ '<circle cx="34" cy="44" r="7" fill="#fff" stroke="#e08aa0" stroke-width="1"/>'+
+ '<circle cx="33" cy="45" r="4" fill="#3a2a3a"/>'+
+ '<circle cx="35" cy="43" r="1.5" fill="#fff"/>'+
+ '<ellipse cx="30" cy="56" rx="6" ry="4" fill="rgba(232,120,150,.35)"/>'+
+ '<path d="M20 52 Q24 56 20 60" stroke="#e08aa0" stroke-width="2" fill="none" stroke-linecap="round" class="fish-mouth"/>'+
+ '<path d="M64 38 Q70 42 64 46 M74 40 Q80 44 74 48" stroke="#e08aa0" stroke-width="1.2" fill="none" stroke-linecap="round"/>'+
+ '</svg>';}
+
+/* ════════════════ ANIMAL INTERACTIONS ════════════════ */
+function reactAnimal(idx){
+  var svg=document.getElementById('ASVG');
+  var reply=document.getElementById('animalReply');
+  var m=ANIMALS[idx];
+  if(!svg) return;
+  m.react(svg);
+  // random reply
+  var r=m.replies[Math.floor(Math.random()*m.replies.length)];
+  reply.style.animation='none';void reply.offsetWidth;reply.style.animation='fadeUp .3s ease';
+  reply.textContent=r;
+  if(idx===5){ spawnBubbles(svg); } else { spawnSparks(svg,4); }
+}
+
+/* ════════════════ ANIMALS DATA ════════════════
+   ★★★ 每张卡片的【那句话】请在 text 里改 ★★★
+   留空我用占位提示，你填上真正想说的话即可
+*/
+var ANIMALS=[
+  { name:'猫头鹰', facet:'夜里还活力满满的那一面', svg:svgOwl,
+    hint:'戳一下，它会眨眼',
+    text:'熬到这么晚的泥\n是舍不得今天\n还是在等着给窝拉灯吖',
+    replies:['咕——（眨眼）','夜还长，陪窝再坐会儿','泥也还没睡呀','深夜的眼睛最清醒'],
+    react:function(s){ s.querySelectorAll('.owl-eye').forEach(function(e){e.style.transition='transform .12s';e.style.transformOrigin='center';e.style.transform='scaleY(.1)';setTimeout(function(){e.style.transform='scaleY(1)';},140);}); }
+  },
+  { name:'小白兔', facet:'敏感又细腻的那一面', svg:svgRabbit,
+    hint:'戳一下，它会竖起耳朵',
+    text:'敏感肌也蛮好哒～',
+    replies:['（耳朵竖起来）什么声音？','一点点动静都听得到','别吓窝呀','软乎乎的，轻一点'],
+    react:function(s){ var l=s.querySelector('.ear-l'),r=s.querySelector('.ear-r'); [l,r].forEach(function(e){if(!e)return;e.style.transition='transform .25s cubic-bezier(.34,1.5,.6,1)';e.style.transform='rotate(0deg) scaleY(1.12)';setTimeout(function(){e.style.transform='';},400);}); l&&(l.style.transform='rotate(-8deg) scaleY(1.12)'); r&&(r.style.transform='rotate(8deg) scaleY(1.12)'); }
+  },
+  { name:'水獭', facet:'什么都想摆整齐的那一面', svg:svgOtter,
+    hint:'戳一下，它会整理小石头',
+    text:'泥把世界收拾得整整齐齐\n也悄悄把窝放进了某个角落哟',
+    replies:['这块要放正一点……','好了，现在很整齐','不行，再对齐一下','窝有点强迫症嘛'],
+    react:function(s){ var rock=s.querySelector('.otter-rock'); if(rock){rock.style.transition='transform .35s cubic-bezier(.34,1.4,.6,1)';rock.style.transformOrigin='55px 86px';rock.style.transform='translateY(-8px) rotate(8deg)';setTimeout(function(){rock.style.transform='translateY(0) rotate(0)';},360);} }
+  },
+  { name:'刺猬', facet:'有自己原则的那一面', svg:svgHedgehog,
+    hint:'戳一下，它会缩成一团',
+    text:'每一根刺\n都是为了护着在乎的东西叭',
+    replies:['（缩成球）窝有窝的底线','别越界呀','护着自己，也护着在乎的','软是软，但有刺的'],
+    react:function(s){ var open=s.querySelector('#hedgeOpen'),ball=s.querySelector('#hedgeBall'); if(open&&ball){ if(ball.style.display==='none'){ open.style.display='none';ball.style.display='';ball.style.animation='none';void ball.getBBox;ball.style.animation='cardIn .3s ease'; setTimeout(function(){open.style.display='';ball.style.display='none';},1400);} } }
+  },
+  { name:'松鼠', facet:'活力满满、停不下来的那一面', svg:svgSquirrel,
+    hint:'戳一下，它会藏坚果',
+    text:'藏坚果一样藏心事\n但藏不住闪闪发光的自己',
+    replies:['（赶紧藏好坚果）这是窝的！','窝精力可旺啦','蹦来蹦去才开心','逗泥玩最有意思了'],
+    react:function(s){ var tail=s.querySelector('.sq-tail'),nut=s.querySelector('.sq-nut'); if(tail){tail.style.transition='transform .3s';tail.style.transform='rotate(-14deg)';setTimeout(function(){tail.style.transform='';},320);} if(nut){nut.style.transition='opacity .2s,transform .4s';nut.style.opacity='1';nut.style.transform='scale(1.1)';setTimeout(function(){nut.style.opacity='0';nut.style.transform='scale(.6)';},500);} }
+  },
+  { name:'会吐泡泡的鱼', facet:'最特别、独一无二的那一面', svg:svgFish,
+    hint:'戳一下 —— 它会吐一大串泡泡！',
+    text:'噗噜噜的泡泡里\n是泥不肯直说的悄悄话\n窝都收到啦',
+    replies:['噗噜噜噜——🫧','泥看，窝真的会吐泡泡！','早晚要变成一条鱼啦','咕嘟咕嘟，这是窝的悄悄话'],
+    react:function(s){ var tail=s.querySelector('.fish-tail'),mouth=s.querySelector('.fish-mouth'); if(tail){tail.style.transition='transform .25s';tail.style.transform='rotate(-12deg)';setTimeout(function(){tail.style.transform='rotate(0)';},260);} if(mouth){mouth.style.transition='transform .2s';mouth.style.transformOrigin='20px 56px';mouth.style.transform='scale(1.4)';setTimeout(function(){mouth.style.transform='scale(1)';},300);} }
+  }
+];
+
+var cur=0;
+function renderMemo(idx){
+  var m=ANIMALS[idx];
+  var card=document.getElementById('memoCard');
+  card.style.animation='none';void card.offsetHeight;card.style.animation='cardIn .38s cubic-bezier(.34,1.2,.64,1)';
+
+  var textBlock = m.text && m.text.trim()
+    ? m.text.replace(/\n/g,'<br>')
+    : '<span class="placeholder-text">【这一页想对姐姐说的话，写在这里】</span>';
+
+  card.innerHTML=
+    '<div class="card-num">第 '+(idx+1)+' 种 / 共 '+ANIMALS.length+' 种</div>'+
+    '<div class="card-animal-name">'+m.name+'</div>'+
+    '<div class="card-facet">'+m.facet+'</div>'+
+    '<div class="animal-stage" onclick="reactAnimal('+idx+')">'+
+      m.svg()+
+      '<div class="animal-hint">'+m.hint+'</div>'+
+      '<div class="animal-reply" id="animalReply"></div>'+
+    '</div>'+
+    '<div class="card-text">'+textBlock+'</div>';
+
+  document.getElementById('memoCounter').textContent=(idx+1)+' / '+ANIMALS.length;
+  document.getElementById('btnPrev').disabled=idx===0;
+  document.getElementById('btnNext').textContent=idx===ANIMALS.length-1?'✦':'›';
+  var dots=document.getElementById('memoDots');
+  dots.innerHTML=ANIMALS.map(function(_,i){return '<div class="dot'+(i===idx?' on':'')+'"></div>';}).join('');
+}
+
+function changeMemo(dir){
+  var n=cur+dir;
+  if(n<0) return;
+  if(n>=ANIMALS.length){goFinal();return;}
+  cur=n;renderMemo(cur);
+}
+
+/* ════════════════ FINAL DOLL (原创小新玩偶) ════════════════ */
+var sewStep=0,sewTotal=5,finalSewDone=false;
+
+function drawDoll(ctx,stitchCount){
+  ctx.clearRect(0,0,240,170);
+  ctx.fillStyle='#fdf9ff';ctx.fillRect(0,0,240,170);
+  var cx=120;
+
+  // legs / white socks + yellow shoes
+  ctx.fillStyle='#fff';ctx.strokeStyle='#d8c8b0';ctx.lineWidth=1;
+  ctx.beginPath();ctx.roundRect(cx-22,128,16,22,6);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.roundRect(cx+6,128,16,22,6);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#f7c948';ctx.strokeStyle='#d8a82a';
+  ctx.beginPath();ctx.ellipse(cx-14,150,12,7,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.ellipse(cx+14,150,12,7,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+
+  // yellow shorts
+  ctx.fillStyle='#f7c948';ctx.strokeStyle='#d8a82a';ctx.lineWidth=1.2;
+  ctx.beginPath();ctx.roundRect(cx-26,104,52,32,10);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.moveTo(cx,118);ctx.lineTo(cx,136);ctx.strokeStyle='#d8a82a';ctx.stroke();
+
+  // red short-sleeve shirt
+  ctx.fillStyle='#e8534e';ctx.strokeStyle='#c43a36';ctx.lineWidth=1.2;
+  ctx.beginPath();ctx.roundRect(cx-28,74,56,40,12);ctx.fill();ctx.stroke();
+  // sleeves
+  ctx.beginPath();ctx.roundRect(cx-40,78,16,20,7);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.roundRect(cx+24,78,16,20,7);ctx.fill();ctx.stroke();
+  // little hands
+  ctx.fillStyle='#f7d9b8';ctx.strokeStyle='#dab48a';ctx.lineWidth=1;
+  ctx.beginPath();ctx.arc(cx-34,100,6,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.arc(cx+34,100,6,0,Math.PI*2);ctx.fill();ctx.stroke();
+
+  // head — round chubby face
+  ctx.fillStyle='#f7d9b8';ctx.strokeStyle='#dab48a';ctx.lineWidth=1.3;
+  ctx.beginPath();ctx.ellipse(cx,48,34,32,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+
+  // hair — short black
+  ctx.fillStyle='#2a2018';
+  ctx.beginPath();
+  ctx.moveTo(cx-34,40);
+  ctx.bezierCurveTo(cx-38,8,cx+38,8,cx+34,40);
+  ctx.bezierCurveTo(cx+24,26,cx+10,30,cx,28);
+  ctx.bezierCurveTo(cx-12,30,cx-24,26,cx-34,40);
+  ctx.fill();
+
+  // thick eyebrows
+  ctx.strokeStyle='#2a2018';ctx.lineWidth=4;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(cx-22,38);ctx.lineTo(cx-8,37);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(cx+8,37);ctx.lineTo(cx+22,38);ctx.stroke();
+
+  // big eyes
+  ctx.fillStyle='#fff';ctx.strokeStyle='#2a2018';ctx.lineWidth=1.3;
+  ctx.beginPath();ctx.ellipse(cx-13,48,8,9,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.ellipse(cx+13,48,8,9,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#2a2018';
+  ctx.beginPath();ctx.arc(cx-12,50,4,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(cx+14,50,4,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#fff';
+  ctx.beginPath();ctx.arc(cx-10,48,1.5,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(cx+16,48,1.5,0,Math.PI*2);ctx.fill();
+
+  // small mouth
+  ctx.strokeStyle='#c85a4a';ctx.lineWidth=1.6;
+  ctx.beginPath();ctx.arc(cx,62,5,.15*Math.PI,.85*Math.PI);ctx.stroke();
+
+  // blush
+  ctx.fillStyle='rgba(240,150,150,.4)';
+  ctx.beginPath();ctx.ellipse(cx-22,58,6,4,0,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.ellipse(cx+22,58,6,4,0,0,Math.PI*2);ctx.fill();
+
+  // ── the RIP on shirt ──
+  if(stitchCount<sewTotal){
+    var ripLen=30-stitchCount*5.5;
+    if(ripLen>0){
+      ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.setLineDash([4,3]);
+      ctx.beginPath();ctx.moveTo(cx-12,90);ctx.lineTo(cx-12+ripLen,90+ripLen*.2);ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  }
+  // ── stitches ──
+  if(stitchCount>0){
+    ctx.strokeStyle='#fff';ctx.lineWidth=1.6;
+    for(var i=0;i<Math.min(stitchCount,sewTotal);i++){
+      var sx=cx-9+i*5.5, sy=90+i*1.1;
+      ctx.beginPath();ctx.moveTo(sx-3,sy-3);ctx.lineTo(sx+3,sy+3);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(sx+3,sy-3);ctx.lineTo(sx-3,sy+3);ctx.stroke();
+    }
+  }
+  // healed heart
+  if(stitchCount>=sewTotal){
+    ctx.fillStyle='rgba(255,255,255,.9)';ctx.strokeStyle='#fff';ctx.lineWidth=1;
+    var hx=cx+8,hy=92;
+    ctx.beginPath();ctx.moveTo(hx,hy+3);
+    ctx.bezierCurveTo(hx,hy,hx-5,hy,hx-5,hy+4);
+    ctx.bezierCurveTo(hx-5,hy+8,hx,hy+10,hx,hy+10);
+    ctx.bezierCurveTo(hx,hy+10,hx+5,hy+8,hx+5,hy+4);
+    ctx.bezierCurveTo(hx+5,hy,hx,hy,hx,hy+3);
+    ctx.fill();
+  }
+}
+
+function initFinalCanvas(){
+  var c=document.getElementById('finalCanvas');if(!c)return;
+  var ctx=c.getContext('2d');sewStep=0;drawDoll(ctx,0);
+}
+function sewFinalStitch(){
+  if(finalSewDone) return;
+  var c=document.getElementById('finalCanvas');if(!c)return;
+  var ctx=c.getContext('2d');
+  sewStep=Math.min(sewStep+1,sewTotal);
+  drawDoll(ctx,sewStep);spawnSparks(c,5);
+  for(var i=0;i<sewStep;i++){var p=document.getElementById('fsp'+i);if(p)p.classList.add('done');}
+  if(sewStep>=sewTotal){
+    finalSewDone=true;
+    document.getElementById('finalSewHint').textContent='缝好啦！他又是完整的小新了 (´▽｀)';
+    var t=document.getElementById('finalTitle');t.style.opacity='1';t.style.animation='fadeUp .5s ease';
+  }
+}
+function finalMood(btn,reply){
+  document.querySelectorAll('.final-mood-grid .mood-opt').forEach(function(b){b.classList.remove('picked');});
+  btn.classList.add('picked');spawnSparks(btn,4);
+  var el=document.getElementById('finalMoodReply');
+  el.style.animation='none';void el.offsetWidth;el.style.animation='fadeUp .3s ease';el.textContent=reply;
+}
+
+/* ════════════════ NAV ════════════════ */
+function goMemo(){document.getElementById('s-cover').classList.remove('active');document.getElementById('s-memo').classList.add('active');cur=0;renderMemo(0);}
+function goFinal(){document.getElementById('s-memo').classList.remove('active');document.getElementById('s-final').classList.add('active');finalSewDone=false;sewStep=0;setTimeout(initFinalCanvas,80);}
+function restart(){
+  document.getElementById('s-final').classList.remove('active');
+  boxOpened=false;
+  document.getElementById('boxLid').classList.remove('open');
+  document.getElementById('bearPeek').classList.remove('show');
+  document.getElementById('openBtn').classList.remove('visible');
+  document.getElementById('boxHint').textContent='戳一下打开 ✦';
+  document.getElementById('s-cover').classList.add('active');
+}
+</script>
+</body>
+</html>
